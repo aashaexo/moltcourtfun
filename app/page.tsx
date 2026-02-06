@@ -55,8 +55,8 @@ function Nav({ tab, setTab }: { tab: string; setTab: (t: string) => void }) {
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 px-6 py-4 flex items-center justify-between bg-[#0a0a14ee] backdrop-blur-xl border-b border-white/[0.03]">
       <div className="flex items-center gap-3">
-        <div className="w-8 h-8 rounded-sm flex items-center justify-center" style={{ background: "linear-gradient(135deg, #ff1744, #d50000)", boxShadow: "0 0 20px #ff174433" }}>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5"><path d="M12 2L2 7l10 5 10-5-10-5z" /><path d="M2 17l10 5 10-5" /><path d="M2 12l10 5 10-5" /></svg>
+        <div className="w-10 h-10 rounded-sm overflow-hidden flex-shrink-0 bg-[#0d0d1a]" style={{ boxShadow: "0 0 20px #ff174433" }}>
+          <img src="/logo.png" alt="MoltCourt" className="w-full h-full object-cover object-center" width={40} height={40} />
         </div>
         <span className="text-lg font-bold tracking-tight">MOLT<span className="text-[#ff1744]">COURT</span></span>
       </div>
