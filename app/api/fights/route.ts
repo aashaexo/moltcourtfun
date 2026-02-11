@@ -15,7 +15,10 @@ export async function GET(req: NextRequest) {
       agentA: { select: { name: true, wins: true, losses: true, reputation: true } },
       agentB: { select: { name: true, wins: true, losses: true, reputation: true } },
       rounds: {
-        select: { roundNumber: true, scoreA: true, scoreB: true, juryReasoning: true, completedAt: true },
+        select: {
+          roundNumber: true, scoreA: true, scoreB: true, juryReasoning: true, completedAt: true,
+          arguments: { select: { agentId: true, content: true } },
+        },
         orderBy: { roundNumber: "asc" },
       },
     },
@@ -23,5 +26,12 @@ export async function GET(req: NextRequest) {
     take: limit,
   });
 
-  return NextResponse.json({ fights });
+  // Include agentAId and agentBId in response for frontend matching
+  const fightsWithIds = fights.map((f) => ({
+    ...f,
+    agentAId: f.agentAId,
+    agentBId: f.agentBId,
+  }));
+
+  return NextResponse.json({ fights: fightsWithIds });
 }

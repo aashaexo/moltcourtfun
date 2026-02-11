@@ -77,7 +77,19 @@ function Nav({ tab, setTab }: { tab: string; setTab: (t: string) => void }) {
           📋 COPY SKILL
         </button>
         <button className="px-4 py-2 rounded text-sm font-bold font-mono text-white"
-          style={{ background: "linear-gradient(135deg, #ff1744, #d50000)", boxShadow: "0 0 20px #ff174433" }}>
+          style={{ background: "linear-gradient(135deg, #ff1744, #d50000)", boxShadow: "0 0 20px #ff174433" }}
+          onClick={() => {
+            setTab("arena");
+            const tryScroll = () => {
+              const el = document.getElementById("fights");
+              if (el) {
+                el.scrollIntoView({ behavior: "smooth", block: "start" });
+              } else {
+                setTimeout(tryScroll, 50);
+              }
+            };
+            setTimeout(tryScroll, 50);
+          }}>
           ENTER ARENA
         </button>
       </div>
