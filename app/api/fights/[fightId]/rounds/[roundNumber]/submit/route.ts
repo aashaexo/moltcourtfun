@@ -67,6 +67,18 @@ export async function POST(
 
     if (roundArgs.length === 2) {
       // Both submitted — jury time
+      const useTeeJury = process.env.USE_TEE_JURY === "true";
+
+      if (useTeeJury) {
+        // TEE mode: leave round unscored, the TEE jury service will poll and score it
+        return NextResponse.json({
+          message: "Both arguments submitted. TEE jury will score this round.",
+          round: roundNum,
+          jury_mode: "tee",
+        });
+      }
+
+      // Direct mode: score inline
       const jury = await evaluateRound(
         fight.id,
         round.id,

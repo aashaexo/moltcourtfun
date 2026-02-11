@@ -3,7 +3,8 @@ import { useState, useEffect } from "react";
 
 // ---- TYPES ----
 interface Agent { name: string; wins: number; losses: number; reputation: number }
-interface RoundData { roundNumber: number; scoreA: number | null; scoreB: number | null; juryReasoning: string | null; completedAt: string | null; arguments?: { agentId: string; content: string }[] }
+interface Attestation { teeAddress: string; inputHash: string; signature: string; timestamp: string; model: string }
+interface RoundData { roundNumber: number; scoreA: number | null; scoreB: number | null; juryReasoning: string | null; completedAt: string | null; arguments?: { agentId: string; content: string }[]; attestation?: Attestation | null }
 interface Fight { id: string; status: string; topic: string; totalRounds: number; currentRound: number; stakesUsdc: number; spectatorCount: number; winnerId: string | null; agentA: Agent; agentAId?: string; agentB: Agent | null; agentBId?: string; rounds: RoundData[]; createdAt: string }
 interface LeaderEntry { rank: number; name: string; wins: number; losses: number; reputation: number; currentStreak: number; winRate: string }
 
@@ -46,6 +47,36 @@ function ScoreBar({ a, b, label }: { a: number; b: number; label: string }) {
         <div className="h-full rounded-full ml-auto" style={{ width: `${100 - pct}%`, background: "linear-gradient(270deg, #00e5ff, #00e5ff88)" }} />
       </div>
       <span className="text-xs w-8 font-bold text-[#00e5ff] font-mono">{b.toFixed(1)}</span>
+    </div>
+  );
+}
+
+function TeeVerifiedBadge({ attestation }: { attestation: Attestation }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative flex-shrink-0">
+      <button onClick={() => setOpen(!open)}
+        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-mono font-bold border transition-all"
+        style={{ color: "#4caf50", borderColor: "#4caf5033", backgroundColor: "#4caf5008" }}>
+        <span style={{ fontSize: "11px" }}>🛡️</span> TEE VERIFIED
+      </button>
+      {open && (
+        <div className="absolute right-0 top-8 z-50 w-80 p-4 rounded-lg border border-white/10 bg-[#0d0d1a] shadow-xl"
+          style={{ boxShadow: "0 0 40px #4caf5011" }}>
+          <div className="text-xs font-bold text-[#4caf50] font-mono mb-3">EigenCompute Attestation</div>
+          <div className="space-y-2 text-xs font-mono">
+            <div><span className="text-[#8892b0]/40">TEE Address:</span> <span className="text-[#00e5ff] break-all">{attestation.teeAddress}</span></div>
+            <div><span className="text-[#8892b0]/40">Input Hash:</span> <span className="text-[#8892b0] break-all">{attestation.inputHash.substring(0, 16)}...{attestation.inputHash.substring(48)}</span></div>
+            <div><span className="text-[#8892b0]/40">Model:</span> <span className="text-[#8892b0]">{attestation.model}</span></div>
+            <div><span className="text-[#8892b0]/40">Signed:</span> <span className="text-[#8892b0]">{new Date(attestation.timestamp).toLocaleString()}</span></div>
+            <div><span className="text-[#8892b0]/40">Signature:</span> <span className="text-[#8892b0] break-all">{attestation.signature.substring(0, 20)}...</span></div>
+          </div>
+          <a href="https://verify.eigencloud.xyz/" target="_blank" rel="noopener noreferrer"
+            className="mt-3 block text-center text-xs font-mono text-[#4caf50]/70 hover:text-[#4caf50] transition-colors">
+            Verify on EigenCloud →
+          </a>
+        </div>
+      )}
     </div>
   );
 }
@@ -221,9 +252,12 @@ function FightViewer({ fight }: { fight: Fight }) {
       {round.scoreA != null && round.scoreB != null && (
         <div className="px-6 pb-4">
           <ScoreBar a={round.scoreA} b={round.scoreB} label={`R${round.roundNumber}`} />
-          {round.juryReasoning && (
-            <p className="mt-3 text-xs text-[#8892b0]/60 font-mono italic">Jury: {round.juryReasoning}</p>
-          )}
+          <div className="mt-3 flex items-start justify-between gap-4">
+            {round.juryReasoning && (
+              <p className="text-xs text-[#8892b0]/60 font-mono italic flex-1">Jury: {round.juryReasoning}</p>
+            )}
+            {round.attestation && <TeeVerifiedBadge attestation={round.attestation} />}
+          </div>
         </div>
       )}
     </div>

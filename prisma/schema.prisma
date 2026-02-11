@@ -76,6 +76,7 @@ model Round {
   createdAt     DateTime  @default(now())
 
   arguments   Argument[]
+  attestation JuryAttestation?
 }
 
 model Argument {
@@ -90,4 +91,17 @@ model Argument {
   content     String
   roundNumber Int
   submittedAt DateTime @default(now())
+}
+
+model JuryAttestation {
+  id          String   @id @default(cuid())
+  roundId     String   @unique
+  round       Round    @relation(fields: [roundId], references: [id])
+  fightId     String
+  inputHash   String
+  model       String
+  teeAddress  String
+  signature   String
+  timestamp   DateTime
+  createdAt   DateTime @default(now())
 }

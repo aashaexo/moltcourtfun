@@ -18,6 +18,7 @@ export async function GET(req: NextRequest) {
         select: {
           roundNumber: true, scoreA: true, scoreB: true, juryReasoning: true, completedAt: true,
           arguments: { select: { agentId: true, content: true } },
+          attestation: { select: { teeAddress: true, inputHash: true, signature: true, timestamp: true, model: true } },
         },
         orderBy: { roundNumber: "asc" },
       },
